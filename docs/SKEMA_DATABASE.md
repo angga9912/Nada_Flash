@@ -67,9 +67,8 @@ nomor service), `shop_profile` (1 baris), `message_templates` (template WhatsApp
 - Dihitung, tidak disimpan: total tagihan = `jasa + Σ(qty × harga jual) − diskon`;
   terbayar = `Σ payments.amount`; sisa = total − terbayar;
   laba service = `jasa + Σ(qty × (jual − beli)) − diskon`.
-- Query manual sengaja hanya memakai fitur SQLite dasar (tanpa `ON CONFLICT DO UPDATE`,
-  `RETURNING`, window function), sehingga tidak bergantung pada versi SQLite perangkat.
-  Aplikasi memakai driver SQLite "bundled" (SQLite modern ikut di APK).
+- Query manual hanya memakai fitur SQLite lama (minSdk 26 = SQLite 3.18):
+  tanpa `ON CONFLICT DO UPDATE`, `RETURNING`, atau window function.
 - Fungsi DAO di Room 3 wajib `suspend`, kecuali yang mengembalikan `Flow`/`PagingSource`.
 
 ## 5. Aturan bisnis yang akan ditegakkan repository (Tahap 3–4)
@@ -95,8 +94,38 @@ Semua dalam **satu transaksi** agar data tidak setengah-tersimpan.
 - Pencarian memakai `LIKE '%…%'` (tidak memakai indeks, tetapi pindai ±10.000 baris hanya
   beberapa milidetik). Jika kelak terasa lambat, ganti ke tabel FTS.
 
-## 7. Verifikasi build
+## 7. Verifikasi cepat di Android Studio (opsional sebelum Tahap 2)
 
-Proyek ini sudah lengkap dengan Gradle (Tahap 2). Cara paling mudah: push ke GitHub dan biarkan
-GitHub Actions membuild (lihat README.md). Hasil kompilasi Room (termasuk validasi seluruh SQL)
-terlihat di log job, dan file skema `app/schemas/.../1.json` dihasilkan otomatis — commit file itu ke Git.
+Gradle lengkap (version catalog, Hilt, Compose) dibuat di Tahap 2. Jika ingin langsung mengecek
+bahwa semua query lolos validasi Room sekarang:
+
+1. Buat proyek baru **Empty Activity (Compose)**: nama `Nada Flash.id`, package
+   `id.nadaflash.app`, Minimum SDK 26.
+2. Salin folder `domain/` dan `data/` dari zip ke `app/src/main/java/id/nadaflash/app/`.
+3. Tambahkan ke Gradle:
+
+```kotlin
+// build.gradle.kts (root)
+plugins {
+    id("com.google.devtools.ksp") version "<versi KSP yang cocok dengan Kotlin proyek>" apply false
+    id("androidx.room3") version "3.0.3" apply false
+}
+
+// app/build.gradle.kts
+plugins {
+    id("com.google.devtools.ksp")
+    id("androidx.room3")
+}
+
+room3 { schemaDirectory("$projectDir/schemas") }
+
+dependencies {
+    implementation("androidx.room3:room3-runtime:3.0.3")
+    implementation("androidx.room3:room3-paging:3.0.3")
+    ksp("androidx.room3:room3-compiler:3.0.3")
+    implementation("androidx.paging:paging-common:3.5.2")
+}
+```
+
+4. **Build → Make Project**. Room memeriksa seluruh SQL saat kompilasi; bila lolos,
+   file `app/schemas/.../1.json` terbentuk — itulah skema versi 1 (commit ke Git).
