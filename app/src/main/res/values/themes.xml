@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tema XML hanya untuk jendela awal (sebelum Compose tampil); warna aplikasi diatur di NadaFlashTheme. -->
+    <style name="Theme.NadaFlash" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>

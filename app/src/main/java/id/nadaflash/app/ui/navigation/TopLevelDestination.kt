@@ -1,0 +1,27 @@
+package id.nadaflash.app.ui.navigation
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.People
+import androidx.compose.ui.graphics.vector.ImageVector
+
+/** Lima tab di bottom navigation, urut dari kiri ke kanan. */
+enum class TopLevelDestination(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+) {
+    HOME("home", "Beranda", Icons.Filled.Home),
+    SERVICE("service", "Service", Icons.Filled.Build),
+    CUSTOMER("customer", "Pelanggan", Icons.Filled.People),
+    STOCK("stock", "Stok", Icons.Filled.Inventory2),
+    REPORT("report", "Laporan", Icons.Filled.BarChart)
+}
+
+/** Rute layar di luar tab (tidak menampilkan bottom bar dan FAB). */
+object Routes {
+    const val SERVICE_NEW = "service/new"
+}
