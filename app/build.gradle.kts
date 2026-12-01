@@ -63,6 +63,7 @@ dependencies {
     ksp(libs.androidx.room3.compiler)
     implementation(libs.androidx.sqlite.bundled)
     implementation(libs.androidx.paging.common)
+    implementation(libs.androidx.paging.compose)
 
     implementation(libs.kotlinx.coroutines.android)
 

@@ -40,6 +40,20 @@ interface CustomerDao {
     @Query("SELECT * FROM customers WHERE phone = :phone AND phone != '' LIMIT 1")
     suspend fun findByPhone(phone: String): CustomerEntity?
 
+    /**
+     * Pelanggan lain dengan nomor DAN nama yang sama (huruf besar/kecil diabaikan).
+     * Nomor yang sama dengan nama berbeda dianggap anggota keluarga, bukan ganda.
+     * [excludeId] = id pelanggan yang sedang diubah (0 untuk pelanggan baru).
+     */
+    @Query(
+        """
+        SELECT * FROM customers
+        WHERE phone = :phone AND phone != '' AND name = :name COLLATE NOCASE AND id != :excludeId
+        LIMIT 1
+        """
+    )
+    suspend fun findDuplicate(phone: String, name: String, excludeId: Long): CustomerEntity?
+
     /** Daftar pelanggan (Paging) + jumlah dan tanggal service terakhir. Cari: nama / nomor HP. */
     @Query(
         """
