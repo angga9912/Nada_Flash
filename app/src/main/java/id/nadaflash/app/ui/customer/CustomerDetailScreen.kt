@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -62,6 +63,7 @@ import id.nadaflash.app.ui.common.formatRupiah
 fun CustomerDetailScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
+    onNewService: (Long) -> Unit,
     viewModel: CustomerDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -127,6 +129,16 @@ fun CustomerDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item { ContactCard(customer = customer) }
+
+                item {
+                    Button(
+                        onClick = { onNewService(customer.id) },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.Filled.Build, contentDescription = null)
+                        Text("Service baru untuk pelanggan ini", modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
 
                 item {
                     DeleteSection(
