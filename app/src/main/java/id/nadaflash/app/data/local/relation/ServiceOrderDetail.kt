@@ -22,19 +22,19 @@ import id.nadaflash.app.data.local.entity.ServicePhotoEntity
 data class ServiceOrderDetail(
     @Embedded val order: ServiceOrderEntity,
 
-    @Relation(parentColumn = "customerId", entityColumn = "id")
+    @Relation(parentColumns = ["customerId"], entityColumns = ["id"])
     val customer: CustomerEntity,
 
-    @Relation(parentColumn = "id", entityColumn = "serviceOrderId")
+    @Relation(parentColumns = ["id"], entityColumns = ["serviceOrderId"])
     val photos: List<ServicePhotoEntity>,
 
-    @Relation(parentColumn = "id", entityColumn = "serviceOrderId")
+    @Relation(parentColumns = ["id"], entityColumns = ["serviceOrderId"])
     val logs: List<ServiceLogEntity>,
 
-    @Relation(parentColumn = "id", entityColumn = "serviceOrderId")
+    @Relation(parentColumns = ["id"], entityColumns = ["serviceOrderId"])
     val parts: List<ServicePartEntity>,
 
-    @Relation(parentColumn = "id", entityColumn = "serviceOrderId")
+    @Relation(parentColumns = ["id"], entityColumns = ["serviceOrderId"])
     val payments: List<PaymentEntity>
 ) {
     /** Total harga jual sparepart yang terpasang. */
