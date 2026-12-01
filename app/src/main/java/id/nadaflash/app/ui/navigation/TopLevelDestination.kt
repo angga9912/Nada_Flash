@@ -24,4 +24,14 @@ enum class TopLevelDestination(
 /** Rute layar di luar tab (tidak menampilkan bottom bar dan FAB). */
 object Routes {
     const val SERVICE_NEW = "service/new"
+
+    /** Nama argumen id pelanggan di rute detail / ubah. */
+    const val ARG_CUSTOMER_ID = "customerId"
+
+    const val CUSTOMER_NEW = "customer/new"
+    const val CUSTOMER_DETAIL = "customer/detail/{$ARG_CUSTOMER_ID}"
+    const val CUSTOMER_EDIT = "customer/edit/{$ARG_CUSTOMER_ID}"
+
+    fun customerDetail(customerId: Long) = "customer/detail/$customerId"
+    fun customerEdit(customerId: Long) = "customer/edit/$customerId"
 }
