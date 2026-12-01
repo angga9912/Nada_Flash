@@ -12,6 +12,8 @@ import id.nadaflash.app.ui.customer.CustomerDetailScreen
 import id.nadaflash.app.ui.customer.CustomerFormScreen
 import id.nadaflash.app.ui.customer.CustomerListScreen
 import id.nadaflash.app.ui.home.HomeScreen
+import id.nadaflash.app.ui.service.ServiceFormScreen
+import id.nadaflash.app.ui.service.ServiceListScreen
 
 /**
  * Peta navigasi seluruh aplikasi. Layar placeholder diganti layar sungguhan di tahap berikutnya:
@@ -29,9 +31,7 @@ fun NadaFlashNavHost(
     ) {
         composable(TopLevelDestination.HOME.route) { HomeScreen() }
 
-        composable(TopLevelDestination.SERVICE.route) {
-            PlaceholderScreen("Service", "Daftar service, filter status, dan pencarian — Tahap 3")
-        }
+        composable(TopLevelDestination.SERVICE.route) { ServiceListScreen() }
         composable(TopLevelDestination.CUSTOMER.route) {
             CustomerListScreen(
                 onOpenCustomer = { navController.navigate(Routes.customerDetail(it)) },
@@ -45,8 +45,26 @@ fun NadaFlashNavHost(
             PlaceholderScreen("Laporan", "Pendapatan, laba, dan ekspor PDF/Excel — Tahap 5")
         }
 
-        composable(Routes.SERVICE_NEW) {
-            PlaceholderScreen("Service Baru", "Form penerimaan service — Tahap 3B")
+        // --- Penerimaan service (Tahap 3B) ---
+        composable(
+            route = Routes.SERVICE_NEW_PATTERN,
+            arguments = listOf(
+                navArgument(Routes.ARG_CUSTOMER_ID) {
+                    type = NavType.LongType
+                    defaultValue = 0L
+                }
+            )
+        ) {
+            ServiceFormScreen(
+                onBack = { navController.popBackStack() },
+                onFinished = {
+                    // Setelah service diterima, tampilkan daftar Service dan lepas form dari tumpukan.
+                    navController.navigate(TopLevelDestination.SERVICE.route) {
+                        popUpTo(TopLevelDestination.HOME.route)
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
 
         // --- Pelanggan (Tahap 3A) ---
@@ -62,7 +80,8 @@ fun NadaFlashNavHost(
         ) {
             CustomerDetailScreen(
                 onBack = { navController.popBackStack() },
-                onEdit = { navController.navigate(Routes.customerEdit(it)) }
+                onEdit = { navController.navigate(Routes.customerEdit(it)) },
+                onNewService = { navController.navigate(Routes.serviceNew(it)) }
             )
         }
         composable(
