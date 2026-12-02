@@ -12,6 +12,7 @@ import id.nadaflash.app.ui.customer.CustomerDetailScreen
 import id.nadaflash.app.ui.customer.CustomerFormScreen
 import id.nadaflash.app.ui.customer.CustomerListScreen
 import id.nadaflash.app.ui.home.HomeScreen
+import id.nadaflash.app.ui.service.ServiceDetailScreen
 import id.nadaflash.app.ui.service.ServiceFormScreen
 import id.nadaflash.app.ui.service.ServiceListScreen
 
@@ -31,7 +32,11 @@ fun NadaFlashNavHost(
     ) {
         composable(TopLevelDestination.HOME.route) { HomeScreen() }
 
-        composable(TopLevelDestination.SERVICE.route) { ServiceListScreen() }
+        composable(TopLevelDestination.SERVICE.route) {
+            ServiceListScreen(
+                onOpenService = { navController.navigate(Routes.serviceDetail(it)) }
+            )
+        }
         composable(TopLevelDestination.CUSTOMER.route) {
             CustomerListScreen(
                 onOpenCustomer = { navController.navigate(Routes.customerDetail(it)) },
@@ -43,6 +48,14 @@ fun NadaFlashNavHost(
         }
         composable(TopLevelDestination.REPORT.route) {
             PlaceholderScreen("Laporan", "Pendapatan, laba, dan ekspor PDF/Excel — Tahap 5")
+        }
+
+        // --- Detail service (Tahap 3C) ---
+        composable(
+            route = Routes.SERVICE_DETAIL,
+            arguments = listOf(navArgument(Routes.ARG_SERVICE_ID) { type = NavType.LongType })
+        ) {
+            ServiceDetailScreen(onBack = { navController.popBackStack() })
         }
 
         // --- Penerimaan service (Tahap 3B) ---
@@ -81,7 +94,8 @@ fun NadaFlashNavHost(
             CustomerDetailScreen(
                 onBack = { navController.popBackStack() },
                 onEdit = { navController.navigate(Routes.customerEdit(it)) },
-                onNewService = { navController.navigate(Routes.serviceNew(it)) }
+                onNewService = { navController.navigate(Routes.serviceNew(it)) },
+                onOpenService = { navController.navigate(Routes.serviceDetail(it)) }
             )
         }
         composable(

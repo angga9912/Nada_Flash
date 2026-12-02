@@ -5,6 +5,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import id.nadaflash.app.data.local.dao.ServiceOrderDao
 import id.nadaflash.app.data.local.relation.ServiceListItem
+import id.nadaflash.app.data.local.relation.ServiceOrderDetail
 import id.nadaflash.app.domain.model.ServiceStatus
 import id.nadaflash.app.domain.util.PhoneNumber
 import kotlinx.coroutines.flow.Flow
@@ -13,12 +14,16 @@ import javax.inject.Singleton
 
 /**
  * Akses data service (bacaan). Penerimaan service ada di [ServiceIntakeRepository];
- * perubahan status dan catatan ditambahkan di Tahap 3C.
+ * perubahan status, catatan, biaya, dan foto ada di [ServiceDetailRepository].
  */
 @Singleton
 class ServiceRepository @Inject constructor(
     private val serviceOrderDao: ServiceOrderDao
 ) {
+    /** Satu service lengkap (pelanggan, foto, riwayat, sparepart, pembayaran); null bila tidak ada. */
+    fun observeDetail(serviceId: Long): Flow<ServiceOrderDetail?> =
+        serviceOrderDao.observeDetail(serviceId)
+
     /** Riwayat service satu pelanggan, terbaru di atas. */
     fun observeListByCustomer(customerId: Long): Flow<List<ServiceListItem>> =
         serviceOrderDao.observeListByCustomer(customerId)

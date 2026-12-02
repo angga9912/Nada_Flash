@@ -26,6 +26,12 @@ object Routes {
     /** Nama argumen id pelanggan di rute detail / ubah / service baru. */
     const val ARG_CUSTOMER_ID = "customerId"
 
+    /** Nama argumen id service di rute detail service. */
+    const val ARG_SERVICE_ID = "serviceId"
+
+    /** Detail satu service: info, ganti status, catatan, foto, WhatsApp. */
+    const val SERVICE_DETAIL = "service/detail/{$ARG_SERVICE_ID}"
+
     /** Form service baru tanpa pelanggan terpilih (dipakai tombol FAB). */
     const val SERVICE_NEW = "service/new"
 
@@ -36,6 +42,7 @@ object Routes {
     const val CUSTOMER_DETAIL = "customer/detail/{$ARG_CUSTOMER_ID}"
     const val CUSTOMER_EDIT = "customer/edit/{$ARG_CUSTOMER_ID}"
 
+    fun serviceDetail(serviceId: Long) = "service/detail/$serviceId"
     fun serviceNew(customerId: Long) = "service/new?$ARG_CUSTOMER_ID=$customerId"
     fun customerDetail(customerId: Long) = "customer/detail/$customerId"
     fun customerEdit(customerId: Long) = "customer/edit/$customerId"

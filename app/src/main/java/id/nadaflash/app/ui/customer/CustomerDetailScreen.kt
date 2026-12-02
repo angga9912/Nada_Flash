@@ -3,6 +3,7 @@ package id.nadaflash.app.ui.customer
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,6 +65,7 @@ fun CustomerDetailScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
     onNewService: (Long) -> Unit,
+    onOpenService: (Long) -> Unit,
     viewModel: CustomerDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -165,7 +167,7 @@ fun CustomerDetailScreen(
                     }
                 } else {
                     items(items = state.services, key = { it.id }) { service ->
-                        ServiceHistoryRow(service)
+                        ServiceHistoryRow(service, onClick = { onOpenService(service.id) })
                     }
                 }
             }
@@ -244,8 +246,8 @@ private fun DeleteSection(canDelete: Boolean, onDelete: () -> Unit) {
 }
 
 @Composable
-private fun ServiceHistoryRow(service: ServiceListItem) {
-    Column {
+private fun ServiceHistoryRow(service: ServiceListItem, onClick: () -> Unit) {
+    Column(modifier = Modifier.clickable(onClick = onClick)) {
         ListItem(
             overlineContent = { Text(service.serviceNumber) },
             headlineContent = { Text("${service.brand} ${service.model}") },
