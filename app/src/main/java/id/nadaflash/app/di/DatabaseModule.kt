@@ -19,6 +19,7 @@ import id.nadaflash.app.data.local.dao.ServiceLogDao
 import id.nadaflash.app.data.local.dao.ServiceOrderDao
 import id.nadaflash.app.data.local.dao.ServicePartDao
 import id.nadaflash.app.data.local.dao.ServicePhotoDao
+import id.nadaflash.app.data.local.dao.ServiceWorkflowDao
 import id.nadaflash.app.data.local.dao.ShopProfileDao
 import id.nadaflash.app.data.local.dao.SparepartDao
 import id.nadaflash.app.data.local.dao.StockMovementDao
@@ -55,6 +56,7 @@ object DatabaseModule {
     @Provides fun providePhoneModelDao(db: NadaFlashDatabase): PhoneModelDao = db.phoneModelDao()
     @Provides fun provideNumberSequenceDao(db: NadaFlashDatabase): NumberSequenceDao = db.numberSequenceDao()
     @Provides fun provideServiceIntakeDao(db: NadaFlashDatabase): ServiceIntakeDao = db.serviceIntakeDao()
+    @Provides fun provideServiceWorkflowDao(db: NadaFlashDatabase): ServiceWorkflowDao = db.serviceWorkflowDao()
     @Provides fun provideShopProfileDao(db: NadaFlashDatabase): ShopProfileDao = db.shopProfileDao()
     @Provides fun provideMessageTemplateDao(db: NadaFlashDatabase): MessageTemplateDao = db.messageTemplateDao()
 }

@@ -45,7 +45,7 @@ import id.nadaflash.app.ui.common.formatRupiah
 /**
  * Tab "Service": daftar berhalaman dengan filter status dan pencarian cepat
  * (nomor service, IMEI, nama, nomor HP, merek/tipe).
- * Layar detail dibuat di Tahap 3C; sampai saat itu baris belum bisa dibuka.
+ * Menekan sebuah baris membuka detail service lewat [onOpenService].
  */
 @Composable
 fun ServiceListScreen(
