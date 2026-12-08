@@ -29,6 +29,9 @@ object Routes {
     /** Nama argumen id service di rute detail service. */
     const val ARG_SERVICE_ID = "serviceId"
 
+    /** Nama argumen id sparepart di rute detail / ubah stok. */
+    const val ARG_SPAREPART_ID = "sparepartId"
+
     /** Detail satu service: info, ganti status, catatan, foto, WhatsApp. */
     const val SERVICE_DETAIL = "service/detail/{$ARG_SERVICE_ID}"
 
@@ -42,8 +45,14 @@ object Routes {
     const val CUSTOMER_DETAIL = "customer/detail/{$ARG_CUSTOMER_ID}"
     const val CUSTOMER_EDIT = "customer/edit/{$ARG_CUSTOMER_ID}"
 
+    const val STOCK_NEW = "stock/new"
+    const val STOCK_DETAIL = "stock/detail/{$ARG_SPAREPART_ID}"
+    const val STOCK_EDIT = "stock/edit/{$ARG_SPAREPART_ID}"
+
     fun serviceDetail(serviceId: Long) = "service/detail/$serviceId"
     fun serviceNew(customerId: Long) = "service/new?$ARG_CUSTOMER_ID=$customerId"
     fun customerDetail(customerId: Long) = "customer/detail/$customerId"
     fun customerEdit(customerId: Long) = "customer/edit/$customerId"
+    fun stockDetail(sparepartId: Long) = "stock/detail/$sparepartId"
+    fun stockEdit(sparepartId: Long) = "stock/edit/$sparepartId"
 }

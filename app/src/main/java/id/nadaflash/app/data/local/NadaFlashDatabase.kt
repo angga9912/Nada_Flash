@@ -17,6 +17,7 @@ import id.nadaflash.app.data.local.dao.ServicePhotoDao
 import id.nadaflash.app.data.local.dao.ServiceWorkflowDao
 import id.nadaflash.app.data.local.dao.ShopProfileDao
 import id.nadaflash.app.data.local.dao.SparepartDao
+import id.nadaflash.app.data.local.dao.StockDao
 import id.nadaflash.app.data.local.dao.StockMovementDao
 import id.nadaflash.app.data.local.entity.CustomerEntity
 import id.nadaflash.app.data.local.entity.MessageTemplateEntity
@@ -71,6 +72,7 @@ abstract class NadaFlashDatabase : RoomDatabase() {
     abstract fun paymentDao(): PaymentDao
     abstract fun sparepartDao(): SparepartDao
     abstract fun stockMovementDao(): StockMovementDao
+    abstract fun stockDao(): StockDao
     abstract fun phoneModelDao(): PhoneModelDao
     abstract fun numberSequenceDao(): NumberSequenceDao
     abstract fun serviceIntakeDao(): ServiceIntakeDao
