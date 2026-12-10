@@ -683,7 +683,7 @@ internal fun SectionCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun SectionTitle(text: String) {
+private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
