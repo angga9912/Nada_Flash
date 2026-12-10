@@ -13,11 +13,13 @@ import id.nadaflash.app.data.local.dao.CustomerDao
 import id.nadaflash.app.data.local.dao.MessageTemplateDao
 import id.nadaflash.app.data.local.dao.NumberSequenceDao
 import id.nadaflash.app.data.local.dao.PaymentDao
+import id.nadaflash.app.data.local.dao.PaymentWorkflowDao
 import id.nadaflash.app.data.local.dao.PhoneModelDao
 import id.nadaflash.app.data.local.dao.ServiceIntakeDao
 import id.nadaflash.app.data.local.dao.ServiceLogDao
 import id.nadaflash.app.data.local.dao.ServiceOrderDao
 import id.nadaflash.app.data.local.dao.ServicePartDao
+import id.nadaflash.app.data.local.dao.ServicePartWorkflowDao
 import id.nadaflash.app.data.local.dao.ServicePhotoDao
 import id.nadaflash.app.data.local.dao.ServiceWorkflowDao
 import id.nadaflash.app.data.local.dao.ShopProfileDao
@@ -55,6 +57,8 @@ object DatabaseModule {
     @Provides fun provideSparepartDao(db: NadaFlashDatabase): SparepartDao = db.sparepartDao()
     @Provides fun provideStockMovementDao(db: NadaFlashDatabase): StockMovementDao = db.stockMovementDao()
     @Provides fun provideStockDao(db: NadaFlashDatabase): StockDao = db.stockDao()
+    @Provides fun provideServicePartWorkflowDao(db: NadaFlashDatabase): ServicePartWorkflowDao = db.servicePartWorkflowDao()
+    @Provides fun providePaymentWorkflowDao(db: NadaFlashDatabase): PaymentWorkflowDao = db.paymentWorkflowDao()
     @Provides fun providePhoneModelDao(db: NadaFlashDatabase): PhoneModelDao = db.phoneModelDao()
     @Provides fun provideNumberSequenceDao(db: NadaFlashDatabase): NumberSequenceDao = db.numberSequenceDao()
     @Provides fun provideServiceIntakeDao(db: NadaFlashDatabase): ServiceIntakeDao = db.serviceIntakeDao()

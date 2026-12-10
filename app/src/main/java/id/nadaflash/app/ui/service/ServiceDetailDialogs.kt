@@ -100,8 +100,8 @@ internal fun StatusDialog(
                 }
                 if (target == ServiceStatus.CANCELLED && totalPaid > 0) {
                     Hint(
-                        "Sudah ada pembayaran ${formatRupiah(totalPaid)}. Pencatatan pengembalian " +
-                            "dana tersedia setelah fitur Pembayaran (Tahap 4)."
+                        "Sudah ada pembayaran ${formatRupiah(totalPaid)}. Catat pengembalian dana " +
+                            "lewat bagian Pembayaran, dan lepas sparepart bila ingin stoknya kembali."
                     )
                 }
 

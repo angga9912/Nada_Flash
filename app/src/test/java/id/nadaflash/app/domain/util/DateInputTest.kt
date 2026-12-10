@@ -55,4 +55,29 @@ class DateInputTest {
             assertEquals("zona $zone", picked, DateInput.toPickerMillis(stored, zone))
         }
     }
+
+    // --- atTimeOf ---
+
+    @Test
+    fun atTimeOf_tanggalDariPickerJamDariSumberWaktu() {
+        val picked = pickerValue(2026, 12, 5)
+        val source = localMillis(jakarta, 2026, 12, 10, 14, 35)
+
+        val result = DateInput.atTimeOf(picked, source, jakarta)
+
+        assertEquals(localMillis(jakarta, 2026, 12, 5, 14, 35), result)
+    }
+
+    @Test
+    fun atTimeOf_tanggalTidakBergeserDiZonaBarat() {
+        val picked = pickerValue(2026, 12, 5)
+        val source = localMillis(losAngeles, 2026, 12, 10, 9, 5)
+
+        val result = DateInput.atTimeOf(picked, source, losAngeles)
+
+        val local = java.time.Instant.ofEpochMilli(result).atZone(losAngeles)
+        assertEquals(LocalDate.of(2026, 12, 5), local.toLocalDate())
+        assertEquals(9, local.hour)
+        assertEquals(5, local.minute)
+    }
 }

@@ -23,4 +23,15 @@ object DateInput {
         val date = Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate()
         return date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
     }
+
+    /**
+     * Tanggal terpilih di DatePicker dengan jam-menit dari [timeSource] (zona perangkat).
+     * Dipakai untuk pembayaran yang dicatat bertanggal mundur: tanggalnya dari pemilik,
+     * jamnya jam saat dicatat.
+     */
+    fun atTimeOf(pickerMillis: Long, timeSource: Long, zone: ZoneId = ZoneId.systemDefault()): Long {
+        val date = Instant.ofEpochMilli(pickerMillis).atZone(ZoneOffset.UTC).toLocalDate()
+        val time = Instant.ofEpochMilli(timeSource).atZone(zone).toLocalTime()
+        return date.atTime(time).atZone(zone).toInstant().toEpochMilli()
+    }
 }
