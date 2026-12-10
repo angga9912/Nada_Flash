@@ -22,6 +22,7 @@ import id.nadaflash.app.data.local.dao.ServicePhotoDao
 import id.nadaflash.app.data.local.dao.ServiceWorkflowDao
 import id.nadaflash.app.data.local.dao.ShopProfileDao
 import id.nadaflash.app.data.local.dao.SparepartDao
+import id.nadaflash.app.data.local.dao.StockDao
 import id.nadaflash.app.data.local.dao.StockMovementDao
 import kotlinx.coroutines.Dispatchers
 import javax.inject.Singleton
@@ -53,6 +54,7 @@ object DatabaseModule {
     @Provides fun providePaymentDao(db: NadaFlashDatabase): PaymentDao = db.paymentDao()
     @Provides fun provideSparepartDao(db: NadaFlashDatabase): SparepartDao = db.sparepartDao()
     @Provides fun provideStockMovementDao(db: NadaFlashDatabase): StockMovementDao = db.stockMovementDao()
+    @Provides fun provideStockDao(db: NadaFlashDatabase): StockDao = db.stockDao()
     @Provides fun providePhoneModelDao(db: NadaFlashDatabase): PhoneModelDao = db.phoneModelDao()
     @Provides fun provideNumberSequenceDao(db: NadaFlashDatabase): NumberSequenceDao = db.numberSequenceDao()
     @Provides fun provideServiceIntakeDao(db: NadaFlashDatabase): ServiceIntakeDao = db.serviceIntakeDao()

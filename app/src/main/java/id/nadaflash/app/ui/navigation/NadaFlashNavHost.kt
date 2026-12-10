@@ -15,10 +15,13 @@ import id.nadaflash.app.ui.home.HomeScreen
 import id.nadaflash.app.ui.service.ServiceDetailScreen
 import id.nadaflash.app.ui.service.ServiceFormScreen
 import id.nadaflash.app.ui.service.ServiceListScreen
+import id.nadaflash.app.ui.stock.SparepartDetailScreen
+import id.nadaflash.app.ui.stock.SparepartFormScreen
+import id.nadaflash.app.ui.stock.StockListScreen
 
 /**
  * Peta navigasi seluruh aplikasi. Layar placeholder diganti layar sungguhan di tahap berikutnya:
- * Service (Tahap 3B/3C), Stok (Tahap 4), Laporan (Tahap 5).
+ * Laporan (Tahap 5).
  */
 @Composable
 fun NadaFlashNavHost(
@@ -44,10 +47,39 @@ fun NadaFlashNavHost(
             )
         }
         composable(TopLevelDestination.STOCK.route) {
-            PlaceholderScreen("Stok", "Sparepart, stok menipis, dan restock — Tahap 4")
+            StockListScreen(
+                onOpenSparepart = { navController.navigate(Routes.stockDetail(it)) },
+                onAddSparepart = { navController.navigate(Routes.STOCK_NEW) }
+            )
         }
         composable(TopLevelDestination.REPORT.route) {
             PlaceholderScreen("Laporan", "Pendapatan, laba, dan ekspor PDF/Excel — Tahap 5")
+        }
+
+        // --- Stok sparepart (Tahap 4A) ---
+        composable(Routes.STOCK_NEW) {
+            SparepartFormScreen(
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = Routes.STOCK_DETAIL,
+            arguments = listOf(navArgument(Routes.ARG_SPAREPART_ID) { type = NavType.LongType })
+        ) {
+            SparepartDetailScreen(
+                onBack = { navController.popBackStack() },
+                onEdit = { navController.navigate(Routes.stockEdit(it)) }
+            )
+        }
+        composable(
+            route = Routes.STOCK_EDIT,
+            arguments = listOf(navArgument(Routes.ARG_SPAREPART_ID) { type = NavType.LongType })
+        ) {
+            SparepartFormScreen(
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() }
+            )
         }
 
         // --- Detail service (Tahap 3C) ---
