@@ -5,15 +5,23 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import id.nadaflash.app.data.local.entity.PaymentEntity
 import id.nadaflash.app.data.local.entity.ServiceLogEntity
+import id.nadaflash.app.data.local.entity.ServicePartEntity
 import id.nadaflash.app.data.local.entity.ServicePhotoEntity
+import id.nadaflash.app.data.local.entity.SparepartEntity
 import id.nadaflash.app.data.local.relation.ServiceOrderDetail
 import id.nadaflash.app.data.repository.MessageTemplateRepository
+import id.nadaflash.app.data.repository.PaymentRepository
 import id.nadaflash.app.data.repository.ServiceDetailRepository
+import id.nadaflash.app.data.repository.ServicePartRepository
 import id.nadaflash.app.data.repository.ServiceRepository
+import id.nadaflash.app.data.repository.SparepartRepository
 import id.nadaflash.app.data.storage.PhotoStorage
 import id.nadaflash.app.domain.message.WhatsAppTemplates
 import id.nadaflash.app.domain.model.BillingInput
+import id.nadaflash.app.domain.model.PaymentMethod
+import id.nadaflash.app.domain.model.PaymentType
 import id.nadaflash.app.domain.model.ServiceStatus
 import id.nadaflash.app.security.SecretCipher
 import id.nadaflash.app.ui.navigation.Routes
@@ -40,6 +48,9 @@ class ServiceDetailViewModel @Inject constructor(
     private val serviceRepository: ServiceRepository,
     private val detailRepository: ServiceDetailRepository,
     private val templateRepository: MessageTemplateRepository,
+    private val partRepository: ServicePartRepository,
+    private val paymentRepository: PaymentRepository,
+    private val sparepartRepository: SparepartRepository,
     private val photoStorage: PhotoStorage,
     private val cipher: SecretCipher
 ) : ViewModel() {
@@ -67,6 +78,10 @@ class ServiceDetailViewModel @Inject constructor(
                 .sortedWith(compareByDescending<ServiceLogEntity> { it.createdAt }.thenByDescending { it.id }),
             photos = detail?.photos.orEmpty()
                 .sortedWith(compareBy<ServicePhotoEntity> { it.createdAt }.thenBy { it.id }),
+            parts = detail?.parts.orEmpty()
+                .sortedWith(compareBy<ServicePartEntity> { it.createdAt }.thenBy { it.id }),
+            payments = detail?.payments.orEmpty()
+                .sortedWith(compareBy<PaymentEntity> { it.paidAt }.thenBy { it.id }),
             defaultWarrantyDays = state.defaultWarrantyDays,
             isBusy = state.isBusy,
             screenLock = state.screenLock,
@@ -104,6 +119,63 @@ class ServiceDetailViewModel @Inject constructor(
         runBusy {
             detailRepository.updateBilling(serviceId, billing)
             eventChannel.send(ServiceDetailEvent.Message("Biaya dan garansi disimpan."))
+        }
+    }
+
+    // ---------- Sparepart ----------
+
+    /** Pilihan sparepart aktif untuk dialog pasang (kosong = semua, dibatasi jumlahnya). */
+    suspend fun searchSpareparts(query: String): List<SparepartEntity> =
+        sparepartRepository.searchForPicker(query)
+
+    fun addPartFromStock(sparepartId: Long, quantity: Int, sellPrice: Long) {
+        runBusy {
+            partRepository.addFromStock(serviceId, sparepartId, quantity, sellPrice)
+            eventChannel.send(ServiceDetailEvent.Message("Sparepart dipasang; stok dikurangi $quantity."))
+        }
+    }
+
+    fun addExternalPart(name: String, quantity: Int, buyPrice: Long, sellPrice: Long) {
+        runBusy {
+            partRepository.addExternal(serviceId, name, quantity, buyPrice, sellPrice)
+            eventChannel.send(ServiceDetailEvent.Message("Sparepart beli luar dicatat."))
+        }
+    }
+
+    fun updatePart(partId: Long, quantity: Int, sellPrice: Long) {
+        runBusy {
+            partRepository.update(partId, quantity, sellPrice)
+            eventChannel.send(ServiceDetailEvent.Message("Sparepart diperbarui."))
+        }
+    }
+
+    fun removePart(part: ServicePartEntity) {
+        runBusy {
+            partRepository.remove(part.id)
+            val text = if (part.sparepartId != null) {
+                "Sparepart dilepas; ${part.quantity} stok dikembalikan."
+            } else {
+                "Sparepart dilepas."
+            }
+            eventChannel.send(ServiceDetailEvent.Message(text))
+        }
+    }
+
+    // ---------- Pembayaran ----------
+
+    /** [paidAt] null = sekarang. [amount] nominal biasa (positif); pengembalian dibuat negatif oleh DAO. */
+    fun recordPayment(type: PaymentType, method: PaymentMethod, amount: Long, paidAt: Long?, note: String) {
+        runBusy {
+            paymentRepository.record(serviceId, type, method, amount, paidAt, note)
+            val text = if (type == PaymentType.REFUND) "Pengembalian dicatat." else "Pembayaran dicatat."
+            eventChannel.send(ServiceDetailEvent.Message(text))
+        }
+    }
+
+    fun removePayment(payment: PaymentEntity) {
+        runBusy {
+            paymentRepository.remove(payment.id)
+            eventChannel.send(ServiceDetailEvent.Message("Pembayaran dihapus."))
         }
     }
 

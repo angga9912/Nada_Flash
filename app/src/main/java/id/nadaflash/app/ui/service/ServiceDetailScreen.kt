@@ -69,10 +69,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.nadaflash.app.data.local.entity.PaymentEntity
 import id.nadaflash.app.data.local.entity.ServiceLogEntity
 import id.nadaflash.app.data.local.entity.ServiceOrderEntity
+import id.nadaflash.app.data.local.entity.ServicePartEntity
 import id.nadaflash.app.data.local.entity.ServicePhotoEntity
 import id.nadaflash.app.data.local.relation.ServiceOrderDetail
 import id.nadaflash.app.domain.model.ScreenLockType
 import id.nadaflash.app.domain.model.ServiceLogType
+import id.nadaflash.app.domain.util.ServicePartRules
 import id.nadaflash.app.ui.common.PhotoImage
 import id.nadaflash.app.ui.common.StatusBadge
 import id.nadaflash.app.ui.common.formatDate
@@ -81,9 +83,8 @@ import id.nadaflash.app.ui.common.formatRupiah
 import id.nadaflash.app.ui.common.openWhatsAppChat
 
 /**
- * Detail satu service: ringkasan, ganti status, catatan, biaya + garansi, foto, kunci layar,
- * pesan WhatsApp, dan riwayat. Pembayaran dan sparepart ditampilkan apa adanya; pencatatannya
- * dikerjakan di Tahap 4.
+ * Detail satu service: ringkasan, ganti status, catatan, biaya + garansi, sparepart (stok ikut
+ * berkurang), pembayaran, foto, kunci layar, pesan WhatsApp, dan riwayat.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,6 +101,10 @@ fun ServiceDetailScreen(
     var showNoteDialog by rememberSaveable { mutableStateOf(false) }
     var showBillingDialog by rememberSaveable { mutableStateOf(false) }
     var previewPhoto by remember { mutableStateOf<ServicePhotoEntity?>(null) }
+    var showAddPart by rememberSaveable { mutableStateOf(false) }
+    var showPayment by rememberSaveable { mutableStateOf(false) }
+    var editingPart by remember { mutableStateOf<ServicePartEntity?>(null) }
+    var deletingPayment by remember { mutableStateOf<PaymentEntity?>(null) }
 
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
         viewModel.onCameraResult(saved)
@@ -168,6 +173,10 @@ fun ServiceDetailScreen(
                         onAddNote = { showNoteDialog = true },
                         onWhatsApp = { viewModel.openWhatsApp() },
                         onEditBilling = { showBillingDialog = true },
+                        onAddPart = { showAddPart = true },
+                        onOpenPart = { editingPart = it },
+                        onAddPayment = { showPayment = true },
+                        onDeletePayment = { deletingPayment = it },
                         onRevealLock = viewModel::revealScreenLock,
                         onHideLock = viewModel::hideScreenLock,
                         onTakePhoto = { cameraLauncher.launch(viewModel.prepareCameraUri()) },
@@ -225,6 +234,61 @@ fun ServiceDetailScreen(
                 }
             )
         }
+        if (showAddPart) {
+            AddPartDialog(
+                search = viewModel::searchSpareparts,
+                onDismiss = { showAddPart = false },
+                onAddFromStock = { sparepartId, quantity, sellPrice ->
+                    showAddPart = false
+                    viewModel.addPartFromStock(sparepartId, quantity, sellPrice)
+                },
+                onAddExternal = { name, quantity, buyPrice, sellPrice ->
+                    showAddPart = false
+                    viewModel.addExternalPart(name, quantity, buyPrice, sellPrice)
+                }
+            )
+        }
+        editingPart?.let { part ->
+            EditPartDialog(
+                part = part,
+                canEdit = ServicePartRules.canAdd(detail.order.status),
+                canRemove = ServicePartRules.canRemove(detail.order.status),
+                onDismiss = { editingPart = null },
+                onSave = { quantity, sellPrice ->
+                    editingPart = null
+                    viewModel.updatePart(part.id, quantity, sellPrice)
+                },
+                onRemove = {
+                    editingPart = null
+                    viewModel.removePart(part)
+                }
+            )
+        }
+        if (showPayment) {
+            PaymentDialog(
+                status = detail.order.status,
+                totalPaid = detail.totalPaid,
+                balanceDue = detail.balanceDue,
+                onDismiss = { showPayment = false },
+                onConfirm = { type, method, amount, paidAt, note ->
+                    showPayment = false
+                    viewModel.recordPayment(type, method, amount, paidAt, note)
+                }
+            )
+        }
+        deletingPayment?.let { payment ->
+            ConfirmDialog(
+                title = "Hapus pembayaran?",
+                message = "${payment.type.label} ${formatRupiah(kotlin.math.abs(payment.amount))} " +
+                    "(${payment.method.label}, ${formatDate(payment.paidAt)}) akan dihapus dari catatan.",
+                confirmLabel = "Hapus",
+                onConfirm = {
+                    deletingPayment = null
+                    viewModel.removePayment(payment)
+                },
+                onDismiss = { deletingPayment = null }
+            )
+        }
         state.whatsApp?.let { draft ->
             WhatsAppDialog(
                 draft = draft,
@@ -268,6 +332,10 @@ private fun DetailContent(
     onAddNote: () -> Unit,
     onWhatsApp: () -> Unit,
     onEditBilling: () -> Unit,
+    onAddPart: () -> Unit,
+    onOpenPart: (ServicePartEntity) -> Unit,
+    onAddPayment: () -> Unit,
+    onDeletePayment: (PaymentEntity) -> Unit,
     onRevealLock: () -> Unit,
     onHideLock: () -> Unit,
     onTakePhoto: () -> Unit,
@@ -303,6 +371,26 @@ private fun DetailContent(
         item { CustomerCard(detail) }
         item { DeviceCard(detail.order, state.screenLock, onRevealLock, onHideLock) }
         item { BillingCard(detail, onEditBilling) }
+        item {
+            PartsCard(
+                parts = state.parts,
+                partsTotal = detail.partsTotal,
+                status = detail.order.status,
+                canAdd = ServicePartRules.canAdd(detail.order.status),
+                canRemove = ServicePartRules.canRemove(detail.order.status),
+                onAdd = onAddPart,
+                onOpen = onOpenPart
+            )
+        }
+        item {
+            PaymentsCard(
+                payments = state.payments,
+                totalPaid = detail.totalPaid,
+                balanceDue = detail.balanceDue,
+                onAdd = onAddPayment,
+                onDelete = onDeletePayment
+            )
+        }
 
         item {
             PhotosSection(
@@ -452,17 +540,6 @@ private fun BillingCard(detail: ServiceOrderDetail, onEdit: () -> Unit) {
             valueColor = if (detail.balanceDue > 0) MaterialTheme.colorScheme.error else Color.Unspecified
         )
 
-        if (detail.payments.isNotEmpty()) {
-            HorizontalDivider()
-            detail.payments
-                .sortedWith(compareBy<PaymentEntity> { it.paidAt }.thenBy { it.id })
-                .forEach { payment ->
-                    InfoRow(
-                        label = "${payment.type.label} • ${payment.method.label} • ${formatDate(payment.paidAt)}",
-                        value = formatRupiah(payment.amount)
-                    )
-                }
-        }
         TextButton(onClick = onEdit) { Text("Ubah biaya & garansi") }
     }
 }
@@ -594,7 +671,7 @@ private fun LogRow(log: ServiceLogEntity) {
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun SectionCard(content: @Composable () -> Unit) {
+internal fun SectionCard(content: @Composable () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -615,7 +692,7 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun InfoRow(
+internal fun InfoRow(
     label: String,
     value: String,
     emphasize: Boolean = false,

@@ -28,6 +28,10 @@ class SparepartRepository @Inject constructor(
             sparepartDao.pagingList(query.trim(), lowStockOnly)
         }.flow
 
+    /** Pilihan sparepart aktif saat memasang ke service; [query] kosong = semua (dibatasi [limit]). */
+    suspend fun searchForPicker(query: String, limit: Int = PICKER_LIMIT): List<SparepartEntity> =
+        sparepartDao.searchForPicker(query.trim(), limit)
+
     fun observe(id: Long): Flow<SparepartEntity?> = sparepartDao.observeById(id)
 
     suspend fun getById(id: Long): SparepartEntity? = sparepartDao.getById(id)
@@ -45,5 +49,6 @@ class SparepartRepository @Inject constructor(
     companion object {
         const val PAGE_SIZE = 30
         const val MOVEMENT_LIMIT = 50
+        const val PICKER_LIMIT = 20
     }
 }

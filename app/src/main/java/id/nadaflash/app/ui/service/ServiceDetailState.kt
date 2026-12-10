@@ -1,7 +1,9 @@
 package id.nadaflash.app.ui.service
 
+import id.nadaflash.app.data.local.entity.PaymentEntity
 import id.nadaflash.app.data.local.entity.ServiceLogEntity
 import id.nadaflash.app.data.local.entity.ServiceOrderEntity
+import id.nadaflash.app.data.local.entity.ServicePartEntity
 import id.nadaflash.app.data.local.entity.ServicePhotoEntity
 import id.nadaflash.app.data.local.relation.ServiceOrderDetail
 import id.nadaflash.app.domain.model.BillingInput
@@ -30,6 +32,10 @@ data class ServiceDetailUiState(
     val logs: List<ServiceLogEntity> = emptyList(),
     /** Foto, yang pertama diambil di depan. */
     val photos: List<ServicePhotoEntity> = emptyList(),
+    /** Sparepart terpasang, urut waktu pasang. */
+    val parts: List<ServicePartEntity> = emptyList(),
+    /** Pembayaran, urut waktu bayar. */
+    val payments: List<PaymentEntity> = emptyList(),
     val defaultWarrantyDays: Int = 0,
     val isBusy: Boolean = false,
     val screenLock: ScreenLockView = ScreenLockView.Hidden,
