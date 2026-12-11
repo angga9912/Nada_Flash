@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lokasi yang boleh dibagikan ke aplikasi kamera: hanya cache/camera/ -->
+<!-- Lokasi yang boleh dibagikan lewat FileProvider: foto kamera dan nota sementara. -->
 <paths>
     <cache-path name="camera" path="camera/" />
+    <cache-path name="receipts" path="receipts/" />
 </paths>

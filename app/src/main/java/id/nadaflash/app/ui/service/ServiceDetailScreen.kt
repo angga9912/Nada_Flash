@@ -81,6 +81,9 @@ import id.nadaflash.app.ui.common.formatDate
 import id.nadaflash.app.ui.common.formatDateTime
 import id.nadaflash.app.ui.common.formatRupiah
 import id.nadaflash.app.ui.common.openWhatsAppChat
+import id.nadaflash.app.ui.common.shareFile
+import id.nadaflash.app.ui.common.viewFile
+import id.nadaflash.app.domain.receipt.ReceiptDefaults
 
 /**
  * Detail satu service: ringkasan, ganti status, catatan, biaya + garansi, sparepart (stok ikut
@@ -90,6 +93,7 @@ import id.nadaflash.app.ui.common.openWhatsAppChat
 @Composable
 fun ServiceDetailScreen(
     onBack: () -> Unit,
+    onOpenShopProfile: () -> Unit,
     viewModel: ServiceDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -103,6 +107,7 @@ fun ServiceDetailScreen(
     var previewPhoto by remember { mutableStateOf<ServicePhotoEntity?>(null) }
     var showAddPart by rememberSaveable { mutableStateOf(false) }
     var showPayment by rememberSaveable { mutableStateOf(false) }
+    var showReceipt by rememberSaveable { mutableStateOf(false) }
     var editingPart by remember { mutableStateOf<ServicePartEntity?>(null) }
     var deletingPayment by remember { mutableStateOf<PaymentEntity?>(null) }
 
@@ -125,6 +130,22 @@ fun ServiceDetailScreen(
                         duration = SnackbarDuration.Long
                     )
                     if (result == SnackbarResult.ActionPerformed) viewModel.openWhatsApp(event.status)
+                }
+                is ServiceDetailEvent.OpenFile -> {
+                    val opened = if (event.share) {
+                        context.shareFile(event.uri, event.mimeType, "Bagikan ${event.fileName}")
+                    } else {
+                        context.viewFile(event.uri, event.mimeType)
+                    }
+                    if (!opened) {
+                        snackbarHostState.showSnackbar(
+                            if (event.share) {
+                                "Tidak ada aplikasi untuk membagikan berkas ini."
+                            } else {
+                                "Tidak ada aplikasi yang bisa membuka berkas ini. Coba Bagikan."
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -172,6 +193,7 @@ fun ServiceDetailScreen(
                         onChangeStatus = { showStatusDialog = true },
                         onAddNote = { showNoteDialog = true },
                         onWhatsApp = { viewModel.openWhatsApp() },
+                        onReceipt = { showReceipt = true },
                         onEditBilling = { showBillingDialog = true },
                         onAddPart = { showAddPart = true },
                         onOpenPart = { editingPart = it },
@@ -264,6 +286,20 @@ fun ServiceDetailScreen(
                 }
             )
         }
+        if (showReceipt) {
+            ReceiptDialog(
+                defaultKind = ReceiptDefaults.kindFor(detail.order.status),
+                onDismiss = { showReceipt = false },
+                onOpenShopProfile = {
+                    showReceipt = false
+                    onOpenShopProfile()
+                },
+                onConfirm = { kind, format, share ->
+                    showReceipt = false
+                    viewModel.exportReceipt(kind, format, share)
+                }
+            )
+        }
         if (showPayment) {
             PaymentDialog(
                 status = detail.order.status,
@@ -331,6 +367,7 @@ private fun DetailContent(
     onChangeStatus: () -> Unit,
     onAddNote: () -> Unit,
     onWhatsApp: () -> Unit,
+    onReceipt: () -> Unit,
     onEditBilling: () -> Unit,
     onAddPart: () -> Unit,
     onOpenPart: (ServicePartEntity) -> Unit,
@@ -364,6 +401,9 @@ private fun DetailContent(
                     OutlinedButton(onClick = onWhatsApp, enabled = hasPhone, modifier = Modifier.weight(1f)) {
                         Text("WhatsApp")
                     }
+                }
+                OutlinedButton(onClick = onReceipt, modifier = Modifier.fillMaxWidth()) {
+                    Text("Nota & Tanda Terima")
                 }
             }
         }

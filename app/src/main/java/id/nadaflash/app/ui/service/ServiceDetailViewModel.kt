@@ -16,13 +16,18 @@ import id.nadaflash.app.data.repository.PaymentRepository
 import id.nadaflash.app.data.repository.ServiceDetailRepository
 import id.nadaflash.app.data.repository.ServicePartRepository
 import id.nadaflash.app.data.repository.ServiceRepository
+import id.nadaflash.app.data.repository.ShopProfileRepository
 import id.nadaflash.app.data.repository.SparepartRepository
+import id.nadaflash.app.data.receipt.ReceiptExporter
 import id.nadaflash.app.data.storage.PhotoStorage
 import id.nadaflash.app.domain.message.WhatsAppTemplates
 import id.nadaflash.app.domain.model.BillingInput
 import id.nadaflash.app.domain.model.PaymentMethod
 import id.nadaflash.app.domain.model.PaymentType
 import id.nadaflash.app.domain.model.ServiceStatus
+import id.nadaflash.app.domain.receipt.ReceiptBuilder
+import id.nadaflash.app.domain.receipt.ReceiptFormat
+import id.nadaflash.app.domain.receipt.ReceiptKind
 import id.nadaflash.app.security.SecretCipher
 import id.nadaflash.app.ui.navigation.Routes
 import kotlinx.coroutines.CancellationException
@@ -51,6 +56,8 @@ class ServiceDetailViewModel @Inject constructor(
     private val partRepository: ServicePartRepository,
     private val paymentRepository: PaymentRepository,
     private val sparepartRepository: SparepartRepository,
+    private val shopProfileRepository: ShopProfileRepository,
+    private val receiptExporter: ReceiptExporter,
     private val photoStorage: PhotoStorage,
     private val cipher: SecretCipher
 ) : ViewModel() {
@@ -158,6 +165,30 @@ class ServiceDetailViewModel @Inject constructor(
                 "Sparepart dilepas."
             }
             eventChannel.send(ServiceDetailEvent.Message(text))
+        }
+    }
+
+    // ---------- Nota ----------
+
+    /**
+     * Membuat tanda terima / nota lalu mengirim hasilnya ke layar untuk dibagikan ([share] true)
+     * atau dilihat. Berkas dibuat dari data terbaru, jadi selalu mencerminkan keadaan service saat ini.
+     */
+    fun exportReceipt(kind: ReceiptKind, format: ReceiptFormat, share: Boolean) {
+        val detail = uiState.value.detail ?: return
+        runBusy {
+            try {
+                val shop = shopProfileRepository.get()
+                val receipt = ReceiptBuilder.build(kind, detail, shop)
+                val exported = receiptExporter.export(receipt, format, detail.order.serviceNumber)
+                eventChannel.send(
+                    ServiceDetailEvent.OpenFile(exported.uri, exported.mimeType, exported.fileName, share)
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                eventChannel.send(ServiceDetailEvent.Message("Gagal membuat nota. Silakan coba lagi."))
+            }
         }
     }
 

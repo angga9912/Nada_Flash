@@ -1,5 +1,6 @@
 package id.nadaflash.app.ui.service
 
+import android.net.Uri
 import id.nadaflash.app.data.local.entity.PaymentEntity
 import id.nadaflash.app.data.local.entity.ServiceLogEntity
 import id.nadaflash.app.data.local.entity.ServiceOrderEntity
@@ -45,6 +46,14 @@ data class ServiceDetailUiState(
 sealed interface ServiceDetailEvent {
     data class Message(val text: String) : ServiceDetailEvent
     data class StatusChanged(val status: ServiceStatus) : ServiceDetailEvent
+
+    /** Nota sudah jadi: [share] true = buka pilihan Bagikan, false = buka di aplikasi pembaca. */
+    data class OpenFile(
+        val uri: Uri,
+        val mimeType: String,
+        val fileName: String,
+        val share: Boolean
+    ) : ServiceDetailEvent
 }
 
 /**
