@@ -14,7 +14,7 @@ import org.junit.Test
 
 class ShopProfileRepositoryTest {
 
-    private val dao = FakeShopProfileDao()
+    private val dao = InMemoryShopProfileDao()
     private val repository = ShopProfileRepository(dao)
 
     @Test
@@ -76,7 +76,7 @@ class ShopProfileRepositoryTest {
     }
 }
 
-private class FakeShopProfileDao : ShopProfileDao {
+private class InMemoryShopProfileDao : ShopProfileDao {
     val row = MutableStateFlow<ShopProfileEntity?>(null)
 
     override fun observe(): Flow<ShopProfileEntity?> = row
