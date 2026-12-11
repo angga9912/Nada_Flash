@@ -49,6 +49,10 @@ object Routes {
     const val STOCK_DETAIL = "stock/detail/{$ARG_SPAREPART_ID}"
     const val STOCK_EDIT = "stock/edit/{$ARG_SPAREPART_ID}"
 
+    /** Daftar pengaturan dan layar Profil Toko (Tahap 5A). */
+    const val SETTINGS = "settings"
+    const val SETTINGS_SHOP = "settings/shop"
+
     fun serviceDetail(serviceId: Long) = "service/detail/$serviceId"
     fun serviceNew(customerId: Long) = "service/new?$ARG_CUSTOMER_ID=$customerId"
     fun customerDetail(customerId: Long) = "customer/detail/$customerId"

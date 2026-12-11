@@ -15,6 +15,8 @@ import id.nadaflash.app.ui.home.HomeScreen
 import id.nadaflash.app.ui.service.ServiceDetailScreen
 import id.nadaflash.app.ui.service.ServiceFormScreen
 import id.nadaflash.app.ui.service.ServiceListScreen
+import id.nadaflash.app.ui.settings.SettingsScreen
+import id.nadaflash.app.ui.settings.ShopProfileScreen
 import id.nadaflash.app.ui.stock.SparepartDetailScreen
 import id.nadaflash.app.ui.stock.SparepartFormScreen
 import id.nadaflash.app.ui.stock.StockListScreen
@@ -33,7 +35,9 @@ fun NadaFlashNavHost(
         startDestination = TopLevelDestination.HOME.route,
         modifier = modifier
     ) {
-        composable(TopLevelDestination.HOME.route) { HomeScreen() }
+        composable(TopLevelDestination.HOME.route) {
+            HomeScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) })
+        }
 
         composable(TopLevelDestination.SERVICE.route) {
             ServiceListScreen(
@@ -87,7 +91,24 @@ fun NadaFlashNavHost(
             route = Routes.SERVICE_DETAIL,
             arguments = listOf(navArgument(Routes.ARG_SERVICE_ID) { type = NavType.LongType })
         ) {
-            ServiceDetailScreen(onBack = { navController.popBackStack() })
+            ServiceDetailScreen(
+                onBack = { navController.popBackStack() },
+                onOpenShopProfile = { navController.navigate(Routes.SETTINGS_SHOP) }
+            )
+        }
+
+        // --- Pengaturan (Tahap 5A) ---
+        composable(Routes.SETTINGS) {
+            SettingsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenShopProfile = { navController.navigate(Routes.SETTINGS_SHOP) }
+            )
+        }
+        composable(Routes.SETTINGS_SHOP) {
+            ShopProfileScreen(
+                onBack = { navController.popBackStack() },
+                onSaved = { navController.popBackStack() }
+            )
         }
 
         // --- Penerimaan service (Tahap 3B) ---
