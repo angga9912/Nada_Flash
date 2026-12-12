@@ -23,6 +23,13 @@ interface PaymentDao {
     @Query("SELECT * FROM payments WHERE serviceOrderId = :orderId ORDER BY paidAt, id")
     fun observeByOrder(orderId: Long): Flow<List<PaymentEntity>>
 
+    /**
+     * Uang masuk BERSIH mulai [fromMillis] sampai sebelum [toMillis], menurut tanggal bayar (dasar kas;
+     * pengembalian bernominal negatif sudah mengurangi). Dipakai Beranda dan Laporan.
+     */
+    @Query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE paidAt >= :fromMillis AND paidAt < :toMillis")
+    fun observeNetBetween(fromMillis: Long, toMillis: Long): Flow<Long>
+
     /** Total terbayar bersih (refund sudah mengurangi karena nominalnya negatif). */
     @Query("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE serviceOrderId = :orderId")
     suspend fun getTotalPaid(orderId: Long): Long

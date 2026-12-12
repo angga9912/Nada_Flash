@@ -35,3 +35,15 @@ data class CustomerListItem(
     /** Waktu service terakhir; null bila pelanggan belum pernah service. */
     val lastServiceAt: Long?
 )
+
+/** Jumlah service per status (untuk kartu ringkasan Beranda). */
+data class StatusCount(
+    val status: ServiceStatus,
+    val total: Int
+)
+
+/** Service yang sudah selesai/diambil tetapi belum lunas: berapa banyak dan total sisanya. */
+data class UnpaidSummary(
+    val serviceCount: Int,
+    val totalDue: Long
+)
