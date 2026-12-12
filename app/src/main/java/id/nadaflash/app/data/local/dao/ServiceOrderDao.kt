@@ -8,7 +8,11 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
 import id.nadaflash.app.data.local.entity.ServiceOrderEntity
+import id.nadaflash.app.data.local.relation.ActivityCounts
+import id.nadaflash.app.data.local.relation.BrandCount
+import id.nadaflash.app.data.local.relation.RealizedTotals
 import id.nadaflash.app.data.local.relation.ServiceListItem
+import id.nadaflash.app.data.local.relation.ServiceReportRow
 import id.nadaflash.app.data.local.relation.ServiceOrderDetail
 import id.nadaflash.app.data.local.relation.StatusCount
 import id.nadaflash.app.data.local.relation.UnpaidSummary
@@ -196,4 +200,87 @@ interface ServiceOrderDao {
         fromMillis: Long,
         toMillis: Long
     ): Flow<List<ServiceListItem>>
+
+    // ---------- Laporan ----------
+
+    /**
+     * Omzet dan modal dari service yang DIAMBIL pada periode. Rumus omzet sama dengan LIST_SELECT:
+     * jasa - diskon + SUM(jumlah x harga jual); modal = SUM(jumlah x harga beli).
+     */
+    @Query(
+        """
+        SELECT COUNT(*) AS serviceCount,
+               COALESCE(SUM(lab), 0) AS laborNet,
+               COALESCE(SUM(sell), 0) AS partsSell,
+               COALESCE(SUM(cost), 0) AS partsCost
+        FROM (
+            SELECT so.laborCost - so.discount AS lab,
+                   COALESCE((SELECT SUM(sp.quantity * sp.sellPrice)
+                             FROM service_parts sp
+                             WHERE sp.serviceOrderId = so.id), 0) AS sell,
+                   COALESCE((SELECT SUM(sp.quantity * sp.buyPrice)
+                             FROM service_parts sp
+                             WHERE sp.serviceOrderId = so.id), 0) AS cost
+            FROM service_orders so
+            WHERE so.pickedUpAt IS NOT NULL
+              AND so.pickedUpAt >= :fromMillis AND so.pickedUpAt < :toMillis
+        )
+        """
+    )
+    fun observeRealizedTotals(fromMillis: Long, toMillis: Long): Flow<RealizedTotals>
+
+    /** Jumlah service yang masuk, selesai, dan diambil pada periode. */
+    @Query(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM service_orders
+             WHERE createdAt >= :fromMillis AND createdAt < :toMillis) AS received,
+            (SELECT COUNT(*) FROM service_orders
+             WHERE completedAt IS NOT NULL
+               AND completedAt >= :fromMillis AND completedAt < :toMillis) AS completed,
+            (SELECT COUNT(*) FROM service_orders
+             WHERE pickedUpAt IS NOT NULL
+               AND pickedUpAt >= :fromMillis AND pickedUpAt < :toMillis) AS pickedUp
+        """
+    )
+    fun observeActivityCounts(fromMillis: Long, toMillis: Long): Flow<ActivityCounts>
+
+    /** Merek HP terbanyak di antara service yang masuk pada periode. */
+    @Query(
+        """
+        SELECT brand AS brand, COUNT(*) AS total
+        FROM service_orders
+        WHERE createdAt >= :fromMillis AND createdAt < :toMillis
+        GROUP BY brand COLLATE NOCASE
+        ORDER BY total DESC, brand COLLATE NOCASE
+        LIMIT :limit
+        """
+    )
+    fun observeTopBrands(fromMillis: Long, toMillis: Long, limit: Int): Flow<List<BrandCount>>
+
+    /** Rincian service yang diambil pada periode untuk ekspor, urut waktu diambil. */
+    @Query(
+        """
+        SELECT so.serviceNumber AS serviceNumber,
+               c.name AS customerName,
+               so.brand AS brand,
+               so.model AS model,
+               so.createdAt AS createdAt,
+               COALESCE(so.pickedUpAt, 0) AS pickedUpAt,
+               so.laborCost AS laborCost,
+               so.discount AS discount,
+               COALESCE((SELECT SUM(sp.quantity * sp.sellPrice)
+                         FROM service_parts sp
+                         WHERE sp.serviceOrderId = so.id), 0) AS partsSell,
+               COALESCE((SELECT SUM(sp.quantity * sp.buyPrice)
+                         FROM service_parts sp
+                         WHERE sp.serviceOrderId = so.id), 0) AS partsCost
+        FROM service_orders so
+        INNER JOIN customers c ON c.id = so.customerId
+        WHERE so.pickedUpAt IS NOT NULL
+          AND so.pickedUpAt >= :fromMillis AND so.pickedUpAt < :toMillis
+        ORDER BY so.pickedUpAt, so.id
+        """
+    )
+    suspend fun getPickedUpRows(fromMillis: Long, toMillis: Long): List<ServiceReportRow>
 }
