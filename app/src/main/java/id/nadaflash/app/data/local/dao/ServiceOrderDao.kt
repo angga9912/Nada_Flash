@@ -10,6 +10,8 @@ import androidx.room3.Update
 import id.nadaflash.app.data.local.entity.ServiceOrderEntity
 import id.nadaflash.app.data.local.relation.ServiceListItem
 import id.nadaflash.app.data.local.relation.ServiceOrderDetail
+import id.nadaflash.app.data.local.relation.StatusCount
+import id.nadaflash.app.data.local.relation.UnpaidSummary
 import id.nadaflash.app.domain.model.ServiceStatus
 import kotlinx.coroutines.flow.Flow
 
@@ -128,6 +130,53 @@ interface ServiceOrderDao {
 
     @Query("SELECT COUNT(*) FROM service_orders WHERE status = :status")
     fun observeCount(status: ServiceStatus): Flow<Int>
+
+    /** Jumlah service per status; status yang belum punya data tidak muncul. */
+    @Query("SELECT status AS status, COUNT(*) AS total FROM service_orders GROUP BY status")
+    fun observeStatusCounts(): Flow<List<StatusCount>>
+
+    /** Service yang MASUK mulai [fromMillis] sampai sebelum [toMillis]. */
+    @Query("SELECT COUNT(*) FROM service_orders WHERE createdAt >= :fromMillis AND createdAt < :toMillis")
+    fun observeCountCreatedBetween(fromMillis: Long, toMillis: Long): Flow<Int>
+
+    /**
+     * Service pada [statuses] yang tanggal estimasi selesainya sudah lewat ([beforeMillis] =
+     * awal hari ini), yang paling lama terlambat dulu. Service tanpa estimasi tidak dihitung.
+     */
+    @Query(
+        """
+        $LIST_SELECT
+        WHERE so.status IN (:statuses)
+          AND so.estimatedDoneAt IS NOT NULL
+          AND so.estimatedDoneAt < :beforeMillis
+        ORDER BY so.estimatedDoneAt ASC
+        LIMIT :limit
+        """
+    )
+    fun observeOverdue(statuses: List<ServiceStatus>, beforeMillis: Long, limit: Int): Flow<List<ServiceListItem>>
+
+    /**
+     * Piutang: service pada [statuses] (selesai / diambil) yang sisa tagihannya masih positif.
+     * Rumus total sama dengan LIST_SELECT; sisa negatif (kelebihan bayar) tidak dihitung.
+     */
+    @Query(
+        """
+        SELECT COUNT(*) AS serviceCount, COALESCE(SUM(due), 0) AS totalDue
+        FROM (
+            SELECT (so.laborCost - so.discount
+                      + COALESCE((SELECT SUM(sp.quantity * sp.sellPrice)
+                                  FROM service_parts sp
+                                  WHERE sp.serviceOrderId = so.id), 0)
+                      - COALESCE((SELECT SUM(p.amount)
+                                  FROM payments p
+                                  WHERE p.serviceOrderId = so.id), 0)) AS due
+            FROM service_orders so
+            WHERE so.status IN (:statuses)
+        )
+        WHERE due > 0
+        """
+    )
+    fun observeUnpaidSummary(statuses: List<ServiceStatus>): Flow<UnpaidSummary>
 
     /**
      * Pengingat garansi: service yang SUDAH diambil dan garansinya berakhir di antara

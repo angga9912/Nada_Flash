@@ -36,7 +36,11 @@ fun NadaFlashNavHost(
         modifier = modifier
     ) {
         composable(TopLevelDestination.HOME.route) {
-            HomeScreen(onOpenSettings = { navController.navigate(Routes.SETTINGS) })
+            HomeScreen(
+                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onOpenService = { navController.navigate(Routes.serviceDetail(it)) },
+                onOpenSparepart = { navController.navigate(Routes.stockDetail(it)) }
+            )
         }
 
         composable(TopLevelDestination.SERVICE.route) {
