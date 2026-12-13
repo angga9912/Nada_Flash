@@ -11,6 +11,7 @@ import id.nadaflash.app.data.local.entity.ServicePartEntity
 import id.nadaflash.app.data.local.entity.ServicePhotoEntity
 import id.nadaflash.app.data.local.entity.SparepartEntity
 import id.nadaflash.app.data.local.relation.ServiceOrderDetail
+import id.nadaflash.app.data.print.ThermalPrintService
 import id.nadaflash.app.data.repository.MessageTemplateRepository
 import id.nadaflash.app.data.repository.PaymentRepository
 import id.nadaflash.app.data.repository.ServiceDetailRepository
@@ -25,6 +26,8 @@ import id.nadaflash.app.domain.model.BillingInput
 import id.nadaflash.app.domain.model.PaymentMethod
 import id.nadaflash.app.domain.model.PaymentType
 import id.nadaflash.app.domain.model.ServiceStatus
+import id.nadaflash.app.domain.print.PrintException
+import id.nadaflash.app.domain.print.PrintFailure
 import id.nadaflash.app.domain.receipt.ReceiptBuilder
 import id.nadaflash.app.domain.receipt.ReceiptFormat
 import id.nadaflash.app.domain.receipt.ReceiptKind
@@ -58,6 +61,7 @@ class ServiceDetailViewModel @Inject constructor(
     private val sparepartRepository: SparepartRepository,
     private val shopProfileRepository: ShopProfileRepository,
     private val receiptExporter: ReceiptExporter,
+    private val printService: ThermalPrintService,
     private val photoStorage: PhotoStorage,
     private val cipher: SecretCipher
 ) : ViewModel() {
@@ -189,6 +193,39 @@ class ServiceDetailViewModel @Inject constructor(
             } catch (e: Exception) {
                 eventChannel.send(ServiceDetailEvent.Message("Gagal membuat nota. Silakan coba lagi."))
             }
+        }
+    }
+
+    /**
+     * Mencetak tanda terima / nota ke printer thermal Bluetooth yang dipilih di Pengaturan.
+     * Kegagalan dilaporkan sebagai pesan yang mudah dipahami; bila printer belum dipilih, layar
+     * menawarkan jalan pintas ke Pengaturan Printer.
+     */
+    fun printReceipt(kind: ReceiptKind) {
+        val detail = uiState.value.detail ?: return
+        runBusy {
+            try {
+                val shop = shopProfileRepository.get()
+                val receipt = ReceiptBuilder.build(kind, detail, shop)
+                val printerName = printService.printReceipt(receipt)
+                eventChannel.send(ServiceDetailEvent.Message("${kind.label} dikirim ke printer $printerName."))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: PrintException) {
+                if (e.failure == PrintFailure.NOT_CONFIGURED) {
+                    eventChannel.send(ServiceDetailEvent.PrinterNotSet)
+                } else {
+                    eventChannel.send(ServiceDetailEvent.Message(e.message ?: "Gagal mencetak."))
+                }
+            } catch (e: Exception) {
+                eventChannel.send(ServiceDetailEvent.Message("Gagal mencetak. Periksa printer lalu coba lagi."))
+            }
+        }
+    }
+
+    fun onBluetoothDenied() {
+        viewModelScope.launch {
+            eventChannel.send(ServiceDetailEvent.Message("Izin Bluetooth ditolak, jadi nota tidak bisa dicetak."))
         }
     }
 

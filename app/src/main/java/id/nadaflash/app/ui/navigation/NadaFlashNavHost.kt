@@ -15,6 +15,7 @@ import id.nadaflash.app.ui.service.ServiceDetailScreen
 import id.nadaflash.app.ui.service.ServiceFormScreen
 import id.nadaflash.app.ui.service.ServiceListScreen
 import id.nadaflash.app.ui.report.ReportScreen
+import id.nadaflash.app.ui.settings.PrinterSettingsScreen
 import id.nadaflash.app.ui.settings.SettingsScreen
 import id.nadaflash.app.ui.settings.ShopProfileScreen
 import id.nadaflash.app.ui.stock.SparepartDetailScreen
@@ -96,7 +97,8 @@ fun NadaFlashNavHost(
         ) {
             ServiceDetailScreen(
                 onBack = { navController.popBackStack() },
-                onOpenShopProfile = { navController.navigate(Routes.SETTINGS_SHOP) }
+                onOpenShopProfile = { navController.navigate(Routes.SETTINGS_SHOP) },
+                onOpenPrinterSettings = { navController.navigate(Routes.SETTINGS_PRINTER) }
             )
         }
 
@@ -104,7 +106,8 @@ fun NadaFlashNavHost(
         composable(Routes.SETTINGS) {
             SettingsScreen(
                 onBack = { navController.popBackStack() },
-                onOpenShopProfile = { navController.navigate(Routes.SETTINGS_SHOP) }
+                onOpenShopProfile = { navController.navigate(Routes.SETTINGS_SHOP) },
+                onOpenPrinter = { navController.navigate(Routes.SETTINGS_PRINTER) }
             )
         }
         composable(Routes.SETTINGS_SHOP) {
@@ -112,6 +115,9 @@ fun NadaFlashNavHost(
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() }
             )
+        }
+        composable(Routes.SETTINGS_PRINTER) {
+            PrinterSettingsScreen(onBack = { navController.popBackStack() })
         }
 
         // --- Penerimaan service (Tahap 3B) ---

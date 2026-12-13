@@ -74,6 +74,7 @@ import id.nadaflash.app.data.local.entity.ServicePhotoEntity
 import id.nadaflash.app.data.local.relation.ServiceOrderDetail
 import id.nadaflash.app.domain.model.ScreenLockType
 import id.nadaflash.app.domain.model.ServiceLogType
+import id.nadaflash.app.domain.receipt.ReceiptKind
 import id.nadaflash.app.domain.util.ServicePartRules
 import id.nadaflash.app.ui.common.PhotoImage
 import id.nadaflash.app.ui.common.StatusBadge
@@ -84,6 +85,7 @@ import id.nadaflash.app.ui.common.openWhatsAppChat
 import id.nadaflash.app.ui.common.shareFile
 import id.nadaflash.app.ui.common.viewFile
 import id.nadaflash.app.domain.receipt.ReceiptDefaults
+import id.nadaflash.app.ui.print.rememberBluetoothPermissionRequest
 
 /**
  * Detail satu service: ringkasan, ganti status, catatan, biaya + garansi, sparepart (stok ikut
@@ -94,6 +96,7 @@ import id.nadaflash.app.domain.receipt.ReceiptDefaults
 fun ServiceDetailScreen(
     onBack: () -> Unit,
     onOpenShopProfile: () -> Unit,
+    onOpenPrinterSettings: () -> Unit,
     viewModel: ServiceDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -108,6 +111,7 @@ fun ServiceDetailScreen(
     var showAddPart by rememberSaveable { mutableStateOf(false) }
     var showPayment by rememberSaveable { mutableStateOf(false) }
     var showReceipt by rememberSaveable { mutableStateOf(false) }
+    var pendingPrintKind by remember { mutableStateOf<ReceiptKind?>(null) }
     var editingPart by remember { mutableStateOf<ServicePartEntity?>(null) }
     var deletingPayment by remember { mutableStateOf<PaymentEntity?>(null) }
 
@@ -116,6 +120,15 @@ fun ServiceDetailScreen(
     }
     val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         viewModel.addPhotos(uris)
+    }
+    val requestPrintPermission = rememberBluetoothPermissionRequest { granted ->
+        val kind = pendingPrintKind
+        pendingPrintKind = null
+        if (!granted) {
+            viewModel.onBluetoothDenied()
+        } else if (kind != null) {
+            viewModel.printReceipt(kind)
+        }
     }
 
     LaunchedEffect(viewModel) {
@@ -146,6 +159,14 @@ fun ServiceDetailScreen(
                             }
                         )
                     }
+                }
+                ServiceDetailEvent.PrinterNotSet -> {
+                    val result = snackbarHostState.showSnackbar(
+                        message = "Printer thermal belum dipilih.",
+                        actionLabel = "Pengaturan",
+                        duration = SnackbarDuration.Long
+                    )
+                    if (result == SnackbarResult.ActionPerformed) onOpenPrinterSettings()
                 }
             }
         }
@@ -293,6 +314,15 @@ fun ServiceDetailScreen(
                 onOpenShopProfile = {
                     showReceipt = false
                     onOpenShopProfile()
+                },
+                onOpenPrinterSettings = {
+                    showReceipt = false
+                    onOpenPrinterSettings()
+                },
+                onPrint = { kind ->
+                    showReceipt = false
+                    pendingPrintKind = kind
+                    requestPrintPermission()
                 },
                 onConfirm = { kind, format, share ->
                     showReceipt = false
