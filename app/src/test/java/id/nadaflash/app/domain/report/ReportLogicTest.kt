@@ -37,7 +37,7 @@ class ReportLogicTest {
         assertEquals(5, series.buckets.size)
         assertEquals(listOf(100_000L, 0L, 75_000L, 0L, 0L), series.buckets.map { it.total })
         assertEquals(LocalDate.of(2026, 12, 1), series.buckets.first().startDate)
-        assertEquals(LocalDate.of(2026, 12, 3), series.peak?.startDate)
+        assertEquals(LocalDate.of(2026, 12, 1), series.peak?.startDate)
         assertEquals(100_000L, series.peak?.total)
     }
 

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lokasi yang boleh dibagikan lewat FileProvider: foto kamera dan nota sementara. -->
+<!-- Lokasi yang boleh dibagikan lewat FileProvider: foto kamera, nota, dan laporan sementara. -->
 <paths>
     <cache-path name="camera" path="camera/" />
     <cache-path name="receipts" path="receipts/" />
+    <cache-path name="reports" path="reports/" />
 </paths>
