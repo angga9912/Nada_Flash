@@ -7,7 +7,6 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import id.nadaflash.app.ui.common.PlaceholderScreen
 import id.nadaflash.app.ui.customer.CustomerDetailScreen
 import id.nadaflash.app.ui.customer.CustomerFormScreen
 import id.nadaflash.app.ui.customer.CustomerListScreen
@@ -15,6 +14,7 @@ import id.nadaflash.app.ui.home.HomeScreen
 import id.nadaflash.app.ui.service.ServiceDetailScreen
 import id.nadaflash.app.ui.service.ServiceFormScreen
 import id.nadaflash.app.ui.service.ServiceListScreen
+import id.nadaflash.app.ui.report.ReportScreen
 import id.nadaflash.app.ui.settings.SettingsScreen
 import id.nadaflash.app.ui.settings.ShopProfileScreen
 import id.nadaflash.app.ui.stock.SparepartDetailScreen
@@ -22,8 +22,7 @@ import id.nadaflash.app.ui.stock.SparepartFormScreen
 import id.nadaflash.app.ui.stock.StockListScreen
 
 /**
- * Peta navigasi seluruh aplikasi. Layar placeholder diganti layar sungguhan di tahap berikutnya:
- * Laporan (Tahap 5).
+ * Peta navigasi seluruh aplikasi.
  */
 @Composable
 fun NadaFlashNavHost(
@@ -61,7 +60,7 @@ fun NadaFlashNavHost(
             )
         }
         composable(TopLevelDestination.REPORT.route) {
-            PlaceholderScreen("Laporan", "Pendapatan, laba, dan ekspor PDF/Excel — Tahap 5")
+            ReportScreen()
         }
 
         // --- Stok sparepart (Tahap 4A) ---
