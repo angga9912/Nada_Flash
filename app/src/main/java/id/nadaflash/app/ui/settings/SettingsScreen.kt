@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Print
@@ -22,7 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * Daftar pengaturan: Profil Toko, Printer Thermal, dan Cadangkan & Pulihkan.
+ * Daftar pengaturan: Profil Toko, Printer Thermal, Template WhatsApp, dan Cadangkan & Pulihkan.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -30,6 +31,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onOpenShopProfile: () -> Unit,
     onOpenPrinter: () -> Unit,
+    onOpenTemplates: () -> Unit,
     onOpenBackup: () -> Unit
 ) {
     Scaffold(
@@ -69,6 +71,15 @@ fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                 },
                 modifier = Modifier.clickable(onClick = onOpenPrinter)
+            )
+            ListItem(
+                headlineContent = { Text("Template WhatsApp") },
+                supportingContent = { Text("Ubah isi pesan WhatsApp untuk setiap status service") },
+                leadingContent = { Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null) },
+                trailingContent = {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                },
+                modifier = Modifier.clickable(onClick = onOpenTemplates)
             )
             ListItem(
                 headlineContent = { Text("Cadangkan & Pulihkan") },

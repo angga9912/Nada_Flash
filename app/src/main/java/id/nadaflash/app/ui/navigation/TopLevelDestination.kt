@@ -59,7 +59,13 @@ object Routes {
     /** Cadangkan dan pulihkan data (Tahap 6A). */
     const val SETTINGS_BACKUP = "settings/backup"
 
+    /** Daftar dan editor template WhatsApp (Tahap 6C). */
+    const val ARG_TEMPLATE_STATUS = "templateStatus"
+    const val SETTINGS_TEMPLATES = "settings/templates"
+    const val SETTINGS_TEMPLATE_EDIT = "settings/templates/{$ARG_TEMPLATE_STATUS}"
+
     fun serviceDetail(serviceId: Long) = "service/detail/$serviceId"
+    fun templateEdit(statusName: String) = "settings/templates/$statusName"
     fun serviceNew(customerId: Long) = "service/new?$ARG_CUSTOMER_ID=$customerId"
     fun customerDetail(customerId: Long) = "customer/detail/$customerId"
     fun customerEdit(customerId: Long) = "customer/edit/$customerId"

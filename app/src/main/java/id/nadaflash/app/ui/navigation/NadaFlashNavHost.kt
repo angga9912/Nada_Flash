@@ -19,6 +19,8 @@ import id.nadaflash.app.ui.settings.BackupScreen
 import id.nadaflash.app.ui.settings.PrinterSettingsScreen
 import id.nadaflash.app.ui.settings.SettingsScreen
 import id.nadaflash.app.ui.settings.ShopProfileScreen
+import id.nadaflash.app.ui.settings.WhatsAppTemplateEditScreen
+import id.nadaflash.app.ui.settings.WhatsAppTemplateListScreen
 import id.nadaflash.app.ui.stock.SparepartDetailScreen
 import id.nadaflash.app.ui.stock.SparepartFormScreen
 import id.nadaflash.app.ui.stock.StockListScreen
@@ -109,6 +111,7 @@ fun NadaFlashNavHost(
                 onBack = { navController.popBackStack() },
                 onOpenShopProfile = { navController.navigate(Routes.SETTINGS_SHOP) },
                 onOpenPrinter = { navController.navigate(Routes.SETTINGS_PRINTER) },
+                onOpenTemplates = { navController.navigate(Routes.SETTINGS_TEMPLATES) },
                 onOpenBackup = { navController.navigate(Routes.SETTINGS_BACKUP) }
             )
         }
@@ -123,6 +126,18 @@ fun NadaFlashNavHost(
         }
         composable(Routes.SETTINGS_BACKUP) {
             BackupScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.SETTINGS_TEMPLATES) {
+            WhatsAppTemplateListScreen(
+                onBack = { navController.popBackStack() },
+                onEdit = { status -> navController.navigate(Routes.templateEdit(status.name)) }
+            )
+        }
+        composable(
+            route = Routes.SETTINGS_TEMPLATE_EDIT,
+            arguments = listOf(navArgument(Routes.ARG_TEMPLATE_STATUS) { type = NavType.StringType })
+        ) {
+            WhatsAppTemplateEditScreen(onBack = { navController.popBackStack() })
         }
 
         // --- Penerimaan service (Tahap 3B) ---
