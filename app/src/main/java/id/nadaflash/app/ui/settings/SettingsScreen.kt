@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -20,14 +21,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * Daftar pengaturan. Saat ini hanya Profil Toko; template WhatsApp serta cadangan data
- * ditambahkan di tahap berikutnya.
+ * Daftar pengaturan: Profil Toko dan Printer Thermal. Cadangan data ditambahkan di tahap berikutnya.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
-    onOpenShopProfile: () -> Unit
+    onOpenShopProfile: () -> Unit,
+    onOpenPrinter: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -57,6 +58,15 @@ fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                 },
                 modifier = Modifier.clickable(onClick = onOpenShopProfile)
+            )
+            ListItem(
+                headlineContent = { Text("Printer Thermal") },
+                supportingContent = { Text("Pilih printer Bluetooth dan lebar kertas 58 atau 80 mm") },
+                leadingContent = { Icon(Icons.Filled.Print, contentDescription = null) },
+                trailingContent = {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                },
+                modifier = Modifier.clickable(onClick = onOpenPrinter)
             )
         }
     }

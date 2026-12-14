@@ -53,6 +53,9 @@ object Routes {
     const val SETTINGS = "settings"
     const val SETTINGS_SHOP = "settings/shop"
 
+    /** Printer thermal Bluetooth (Tahap 5D). */
+    const val SETTINGS_PRINTER = "settings/printer"
+
     fun serviceDetail(serviceId: Long) = "service/detail/$serviceId"
     fun serviceNew(customerId: Long) = "service/new?$ARG_CUSTOMER_ID=$customerId"
     fun customerDetail(customerId: Long) = "customer/detail/$customerId"

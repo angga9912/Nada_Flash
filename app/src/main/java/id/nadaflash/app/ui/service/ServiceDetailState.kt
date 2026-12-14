@@ -54,6 +54,9 @@ sealed interface ServiceDetailEvent {
         val fileName: String,
         val share: Boolean
     ) : ServiceDetailEvent
+
+    /** Printer thermal belum dipilih; layar menawarkan jalan pintas ke Pengaturan Printer. */
+    data object PrinterNotSet : ServiceDetailEvent
 }
 
 /**
