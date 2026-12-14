@@ -110,7 +110,7 @@ fun WhatsAppTemplateEditScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedTextField(
-                value = state.field,
+                value = state.input,
                 onValueChange = viewModel::onFieldChange,
                 label = { Text("Isi pesan") },
                 supportingText = { Text("${state.length}/${TemplatePlaceholders.MAX_LENGTH}") },

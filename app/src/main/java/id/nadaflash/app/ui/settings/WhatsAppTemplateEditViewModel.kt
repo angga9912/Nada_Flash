@@ -27,7 +27,7 @@ data class TemplateEditUiState(
     /** Status yang templatenya diedit; null bila alamat layar tidak valid. */
     val status: ServiceStatus? = null,
     val isLoaded: Boolean = false,
-    val field: TextFieldValue = TextFieldValue(""),
+    val input: TextFieldValue = TextFieldValue(""),
     /** True bila isi sekarang berbeda dari yang tersimpan. */
     val isDirty: Boolean = false,
     val isDefault: Boolean = true,
@@ -35,7 +35,7 @@ data class TemplateEditUiState(
     val unknownPlaceholders: List<String> = emptyList(),
     val isSaving: Boolean = false
 ) {
-    val length: Int get() = field.text.length
+    val length: Int get() = input.text.length
 }
 
 sealed interface TemplateEditEvent {
@@ -84,7 +84,7 @@ class WhatsAppTemplateEditViewModel @Inject constructor(
 
     /** Menyisipkan placeholder di kursor, atau menggantikan teks yang sedang dipilih. */
     fun insertPlaceholder(key: String) {
-        val current = _uiState.value.field
+        val current = _uiState.value.input
         val edit = TemplatePlaceholders.insertAt(
             text = current.text,
             selectionStart = current.selection.start,
@@ -106,7 +106,7 @@ class WhatsAppTemplateEditViewModel @Inject constructor(
         val target = status ?: return
         val state = _uiState.value
         if (!state.isLoaded || state.isSaving) return
-        if (state.field.text.isBlank()) {
+        if (state.input.text.isBlank()) {
             viewModelScope.launch {
                 eventChannel.send(TemplateEditEvent.Message("Isi template tidak boleh kosong."))
             }
@@ -115,7 +115,7 @@ class WhatsAppTemplateEditViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true) }
             try {
-                repository.save(target.name, state.field.text)
+                repository.save(target.name, state.input.text)
                 eventChannel.send(TemplateEditEvent.Saved)
             } catch (e: CancellationException) {
                 throw e
@@ -132,7 +132,7 @@ class WhatsAppTemplateEditViewModel @Inject constructor(
         val text = value.text
         _uiState.update {
             it.copy(
-                field = value,
+                input = value,
                 isDirty = text != savedBody,
                 isDefault = target != null && text.trim() == WhatsAppTemplates.defaultFor(target),
                 preview = WhatsAppTemplates.render(text, TemplatePlaceholders.sampleValues(shopName)),
