@@ -6,6 +6,17 @@ plugins {
     alias(libs.plugins.room3)
 }
 
+// Kunci tanda tangan rilis dibaca dari variabel lingkungan (diisi oleh GitHub Actions dari
+// GitHub Secrets). Kuncinya tidak pernah masuk ke repo. Tanpa variabel ini, build rilis tetap
+// jalan tetapi hasilnya tidak bertanda tangan.
+// Variabel yang kosong dianggap tidak ada, karena GitHub Actions mengisinya dengan teks kosong.
+val releaseKeystoreFile: String? =
+    providers.environmentVariable("NADAFLASH_KEYSTORE_FILE").orNull?.takeIf { it.isNotBlank() }
+val releaseKeystorePassword: String? =
+    providers.environmentVariable("NADAFLASH_KEYSTORE_PASSWORD").orNull?.takeIf { it.isNotBlank() }
+val releaseKeyAlias: String =
+    providers.environmentVariable("NADAFLASH_KEY_ALIAS").orNull?.takeIf { it.isNotBlank() } ?: "nadaflash"
+
 android {
     namespace = "id.nadaflash.app"
     compileSdk = 37
@@ -14,11 +25,37 @@ android {
         applicationId = "id.nadaflash.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.2.0"
+        // CI mengisi versionCode dengan nomor build supaya tiap APK baru bisa dipasang di atas
+        // yang lama. Android menolak pemasangan dengan versionCode yang lebih kecil.
+        versionCode = providers.gradleProperty("nadaflash.versionCode").map { it.toInt() }.getOrElse(1)
+        versionName = "1.0.0"
     }
 
-    // Build rilis (R8 + tanda tangan) dikonfigurasi di Tahap 6.
+    signingConfigs {
+        if (releaseKeystoreFile != null && releaseKeystorePassword != null) {
+            create("release") {
+                storeFile = file(releaseKeystoreFile)
+                storeType = "pkcs12"
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeystorePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // R8: mengecilkan dan mengacak kode supaya APK lebih kecil dan lebih cepat dimuat.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

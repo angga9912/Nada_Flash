@@ -33,7 +33,7 @@ jobs:
         run: ./gradlew testDebugUnitTest --stacktrace
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: ./gradlew assembleDebug -Pnadaflash.versionCode=${{ github.run_number }} --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -41,6 +41,56 @@ jobs:
           name: NadaFlash-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      # Kunci tanda tangan rilis ada di GitHub Secrets (KEYSTORE_BASE64 dan KEYSTORE_PASSWORD).
+      # Tanpa keduanya, misalnya pada pull request dari fork, build rilis tetap dicoba tanpa
+      # tanda tangan supaya R8 ikut diuji, tetapi APK-nya tidak diunggah.
+      - name: Siapkan kunci tanda tangan
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/nadaflash-release.p12"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Secret KEYSTORE_BASE64 dan KEYSTORE_PASSWORD belum ada. APK rilis tidak ditandatangani dan tidak diunggah."
+          fi
+
+      - name: Build release APK
+        env:
+          NADAFLASH_KEYSTORE_FILE: ${{ steps.signing.outputs.available == 'true' && format('{0}/nadaflash-release.p12', runner.temp) || '' }}
+          NADAFLASH_KEYSTORE_PASSWORD: ${{ steps.signing.outputs.available == 'true' && secrets.KEYSTORE_PASSWORD || '' }}
+        run: ./gradlew assembleRelease -Pnadaflash.versionCode=${{ github.run_number }} --stacktrace
+
+      - name: Periksa APK rilis
+        if: steps.signing.outputs.available == 'true'
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk)
+          echo "APK: $APK"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "$APK"
+          unzip -l "$APK" | grep -q "libsqliteJni.so" || { echo "::error::Pustaka SQLite tidak ada di APK rilis"; exit 1; }
+          ls -l "$APK"
+
+      - name: Upload release APK
+        if: steps.signing.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NadaFlash-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      # Dipakai untuk membaca laporan kerusakan dari APK rilis (nama kode yang diacak R8).
+      - name: Upload R8 mapping
+        if: steps.signing.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NadaFlash-release-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: warn
 
       # Skema database hasil kompilasi Room, berguna untuk diperiksa.
       - name: Upload Room schema

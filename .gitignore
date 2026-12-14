@@ -11,6 +11,8 @@
 *.aab
 *.jks
 *.keystore
+*.p12
+*.b64
 keystore.properties
 app/build/
 !gradle/wrapper/gradle-wrapper.jar
