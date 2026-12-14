@@ -15,6 +15,7 @@ import id.nadaflash.app.ui.service.ServiceDetailScreen
 import id.nadaflash.app.ui.service.ServiceFormScreen
 import id.nadaflash.app.ui.service.ServiceListScreen
 import id.nadaflash.app.ui.report.ReportScreen
+import id.nadaflash.app.ui.settings.BackupScreen
 import id.nadaflash.app.ui.settings.PrinterSettingsScreen
 import id.nadaflash.app.ui.settings.SettingsScreen
 import id.nadaflash.app.ui.settings.ShopProfileScreen
@@ -107,7 +108,8 @@ fun NadaFlashNavHost(
             SettingsScreen(
                 onBack = { navController.popBackStack() },
                 onOpenShopProfile = { navController.navigate(Routes.SETTINGS_SHOP) },
-                onOpenPrinter = { navController.navigate(Routes.SETTINGS_PRINTER) }
+                onOpenPrinter = { navController.navigate(Routes.SETTINGS_PRINTER) },
+                onOpenBackup = { navController.navigate(Routes.SETTINGS_BACKUP) }
             )
         }
         composable(Routes.SETTINGS_SHOP) {
@@ -118,6 +120,9 @@ fun NadaFlashNavHost(
         }
         composable(Routes.SETTINGS_PRINTER) {
             PrinterSettingsScreen(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.SETTINGS_BACKUP) {
+            BackupScreen(onBack = { navController.popBackStack() })
         }
 
         // --- Penerimaan service (Tahap 3B) ---

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,14 +22,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 /**
- * Daftar pengaturan: Profil Toko dan Printer Thermal. Cadangan data ditambahkan di tahap berikutnya.
+ * Daftar pengaturan: Profil Toko, Printer Thermal, dan Cadangkan & Pulihkan.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
     onOpenShopProfile: () -> Unit,
-    onOpenPrinter: () -> Unit
+    onOpenPrinter: () -> Unit,
+    onOpenBackup: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -67,6 +69,15 @@ fun SettingsScreen(
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                 },
                 modifier = Modifier.clickable(onClick = onOpenPrinter)
+            )
+            ListItem(
+                headlineContent = { Text("Cadangkan & Pulihkan") },
+                supportingContent = { Text("Simpan semua data dan foto ke satu berkas, atau pulihkan darinya") },
+                leadingContent = { Icon(Icons.Filled.Backup, contentDescription = null) },
+                trailingContent = {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                },
+                modifier = Modifier.clickable(onClick = onOpenBackup)
             )
         }
     }
