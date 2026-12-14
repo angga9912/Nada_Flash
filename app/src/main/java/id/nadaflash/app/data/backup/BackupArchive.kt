@@ -16,7 +16,7 @@ import java.util.zip.ZipOutputStream
 
 /**
  * Membaca dan menulis berkas cadangan: zip berisi manifest.txt, database/nada_flash.db, dan
- * photos/*.jpg. Format zip biasa dipilih supaya cadangan bisa dibuka di komputer untuk
+ * foto JPEG di folder photos. Format zip biasa dipilih supaya cadangan bisa dibuka di komputer untuk
  * mengambil foto bila perlu. Hanya memakai java.io dan java.util.zip, jadi bisa diuji di JVM.
  */
 object BackupArchive {
