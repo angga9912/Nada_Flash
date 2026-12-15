@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
 import id.nadaflash.app.ui.NadaFlashRoot
+import id.nadaflash.app.ui.crash.CrashReportDialog
 import id.nadaflash.app.ui.theme.NadaFlashTheme
 
 @AndroidEntryPoint
@@ -17,6 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             NadaFlashTheme {
                 NadaFlashRoot()
+                CrashReportDialog()
             }
         }
     }
