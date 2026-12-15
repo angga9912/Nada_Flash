@@ -30,9 +30,16 @@ sealed class ServiceFilter(val label: String, val statuses: List<ServiceStatus>)
     data class Single(val status: ServiceStatus) : ServiceFilter(status.label, listOf(status))
 
     companion object {
-        /** Urutan chip: Aktif, Semua, lalu tiap status sesuai alur kerja. */
-        val options: List<ServiceFilter> =
+        /**
+         * Urutan chip: Aktif, Semua, lalu tiap status sesuai alur kerja.
+         *
+         * Sengaja by lazy. Bila daftar ini dibuat saat kelas ServiceFilter diinisialisasi, dan
+         * Active atau All yang pertama kali dipakai, maka Active dan All masih kosong saat daftar
+         * dibuat sehingga isinya null dan layar Service tertutup sendiri.
+         */
+        val options: List<ServiceFilter> by lazy {
             listOf(Active, All) + ServiceStatus.entries.map { Single(it) }
+        }
     }
 }
 
