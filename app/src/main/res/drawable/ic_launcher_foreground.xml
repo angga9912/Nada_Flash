@@ -1,11 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ikon sementara: petir putih (flash). Ganti dengan logo toko kapan saja. -->
+<!-- Logo Nada Flash.id (lapisan depan ikon adaptif). Koordinat grup memakai piksel logo asli 1080x1080;
+     grup diperkecil dan dipusatkan agar muat di zona aman ikon adaptif (lingkaran 66dp). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M58,26 L38,58 L51,58 L47,82 L70,48 L56,48 Z" />
+    <group
+        android:scaleX="0.0858"
+        android:scaleY="0.0858"
+        android:translateX="0.93"
+        android:translateY="10.67">
+        <!-- pin_lingkaran -->
+        <path
+            android:fillColor="#5EEAD4"
+            android:pathData="M572.7,296.85A109.3,109.3 0 1 1 791.3,296.85A109.3,109.3 0 1 1 572.7,296.85Z" />
+        <!-- pin_ekor -->
+        <path
+            android:fillColor="#5EEAD4"
+            android:pathData="M700,296L796.4,296L796.4,336L796.15,337.5L795.45,341.5L794.41,345.5L792.95,349.5L791.1,353.5L788.79,357.5L785.74,361.5L782.36,365.5L600,547.86L600,296Z" />
+        <!-- ponsel -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M416,260H604A56,56 0 0 1 660,316V764A56,56 0 0 1 604,820H416A56,56 0 0 1 360,764V316A56,56 0 0 1 416,260Z" />
+        <!-- layar -->
+        <path
+            android:fillColor="#EEF4FF"
+            android:pathData="M409,300H611A24,24 0 0 1 635,324V716A24,24 0 0 1 611,740H409A24,24 0 0 1 385,716V324A24,24 0 0 1 409,300Z" />
+        <!-- speaker -->
+        <path
+            android:fillColor="#C7D7F5"
+            android:pathData="M485,278H535A5,5 0 0 1 540,283V283A5,5 0 0 1 535,288H485A5,5 0 0 1 480,283V283A5,5 0 0 1 485,278Z" />
+        <!-- batang1 -->
+        <path
+            android:fillColor="#2563EB"
+            android:pathData="M419,560H449A10,10 0 0 1 459,570V670A10,10 0 0 1 449,680H419A10,10 0 0 1 409,670V570A10,10 0 0 1 419,560Z" />
+        <!-- batang2 -->
+        <path
+            android:fillColor="#1D4ED8"
+            android:pathData="M495,490H525A10,10 0 0 1 535,500V670A10,10 0 0 1 525,680H495A10,10 0 0 1 485,670V500A10,10 0 0 1 495,490Z" />
+        <!-- batang3 -->
+        <path
+            android:fillColor="#14B8A6"
+            android:pathData="M571,410H601A10,10 0 0 1 611,420V670A10,10 0 0 1 601,680H571A10,10 0 0 1 561,670V420A10,10 0 0 1 571,410Z" />
+        <!-- kunci_kepala -->
+        <path
+            android:fillColor="#1D4ED8"
+            android:pathData="M742.6,297A39.5,39.5 0 1 1 821.6,297A39.5,39.5 0 1 1 742.6,297Z" />
+        <!-- kunci_gagang -->
+        <path
+            android:fillColor="#1D4ED8"
+            android:pathData="M771.28,273.45L842.56,202.18A9,9 0 0 1 855.29,202.18L876.92,223.81A9,9 0 0 1 876.92,236.54L805.65,307.82A9,9 0 0 1 792.92,307.82L771.28,286.18A9,9 0 0 1 771.28,273.45Z" />
+    </group>
 </vector>
